@@ -3,6 +3,8 @@ package pu.fmi.modelrent.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pu.fmi.modelrent.exception.ModelRentException;
 import pu.fmi.modelrent.model.AiModel;
 import pu.fmi.modelrent.model.enums.ModelSize;
@@ -21,8 +23,8 @@ public class PriceCalculatorTest {
     void setUp(){
         model = new AiModel(
                 "trakia-medium-1",
-                    ModelSize.MEDIUM,
-                    new BigDecimal("0.40")
+                ModelSize.MEDIUM,
+                new BigDecimal("0.40")
         );
 
         priceCalculator = new PriceCalculator();
@@ -88,11 +90,40 @@ public class PriceCalculatorTest {
 
         ModelRentException exception = assertThrows(ModelRentException.class,
                 () -> priceCalculator.calculate(
-                null,
-                10_000,
-                Role.PHD)
+                        null,
+                        10_000,
+                        Role.PHD)
         );
 
         assertEquals("Model is required", exception.getMessage());
+    }
+
+    // ==================== HOMEWORK  1 ====================
+
+    @Test
+    @DisplayName("Тест 1: Хвърля грешка, когато ролята на клиента липсва")
+    void testThatRoleIsRequired() {
+        ModelRentException exception = assertThrowsExactly(
+                ModelRentException.class,
+                () -> priceCalculator.calculate(model, 10_000, null)
+        );
+
+        assertEquals("Role is required", exception.getMessage());
+    }
+
+    @ParameterizedTest
+    @DisplayName("Тест 2: Изчислява правилна цена за trakia-medium-1 според роля и обем")
+    @CsvSource({
+            "STUDENT, 2000000, 360.00",
+            "PARTNER, 1000000, 400.00",
+            "PARTNER, 1000001, 360.00",
+            "PHD, 500000, 140.00",
+            "TEACHER, 1500000, 432.00"
+    })
+    void testCalculatePriceForDifferentRolesAndVolumes(Role role, long tokens, String expectedPriceStr) {
+        BigDecimal calculatedPrice = priceCalculator.calculate(model, tokens, role);
+        BigDecimal expectedPrice = new BigDecimal(expectedPriceStr);
+
+        assertEquals(0, expectedPrice.compareTo(calculatedPrice));
     }
 }

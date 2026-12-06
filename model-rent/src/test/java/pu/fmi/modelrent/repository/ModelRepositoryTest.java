@@ -1,6 +1,7 @@
 package pu.fmi.modelrent.repository;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pu.fmi.modelrent.model.AiModel;
 import pu.fmi.modelrent.model.enums.ModelSize;
@@ -27,7 +28,7 @@ public class ModelRepositoryTest {
     void testWhenAllSmallModelsAreFreeReturnsTheFirstOneInTheSystem(){
 
         var maritsaSmallOne =
-            modelRepository.findFreeBySize(ModelSize.SMALL);
+                modelRepository.findFreeBySize(ModelSize.SMALL);
 
         assertEquals("maritsa-small-1", maritsaSmallOne.getName());
         assertEquals(ModelSize.SMALL, maritsaSmallOne.getSize());
@@ -36,7 +37,7 @@ public class ModelRepositoryTest {
     @Test
     void testThatSecondModelIsReturnedWhenFirstOneIsBusy(){
         AiModel maritsaSmallOne =
-            modelRepository.findByName("maritsa-small-1");
+                modelRepository.findByName("maritsa-small-1");
         maritsaSmallOne.setBusy(true);
 
         var maritsaSmallTwo =
@@ -44,5 +45,23 @@ public class ModelRepositoryTest {
 
         assertNotEquals("maritsa-small-1", maritsaSmallTwo.getName());
         assertEquals("maritsa-small-2", maritsaSmallTwo.getName());
+    }
+
+    // ==================== HOMEWORK 1 ====================
+
+    @Test
+    @DisplayName("Тест 3: Връща null, когато всички SMALL модели са заети")
+    void testReturnsNullWhenAllSmallModelsAreBusy() {
+        AiModel maritsaSmallOne = modelRepository.findByName("maritsa-small-1");
+        AiModel maritsaSmallTwo = modelRepository.findByName("maritsa-small-2");
+        assertNotNull(maritsaSmallOne);
+        assertNotNull(maritsaSmallTwo);
+
+        maritsaSmallOne.setBusy(true);
+        maritsaSmallTwo.setBusy(true);
+
+        AiModel freeSmallModel = modelRepository.findFreeBySize(ModelSize.SMALL);
+
+        assertNull(freeSmallModel);
     }
 }
